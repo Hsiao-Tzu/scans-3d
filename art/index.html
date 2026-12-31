@@ -1,0 +1,26 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>房間美術底稿</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#171514;color:#efe8dc;font:17px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+main{max-width:1280px;margin:auto;padding:28px 20px 72px}h1{font-size:28px;margin:0 0 4px}h2{font-size:21px;margin:52px 0 4px}p{margin:0 0 14px;color:#bfb5a6;max-width:44em}a{color:#efb35f}
+#st{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:6px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;background:repeating-conic-gradient(#2b2826 0 25%,#221f1d 0 50%) 0 0/28px 28px}
+#st:active{cursor:grabbing}#st img{position:absolute;top:0;left:-8.3333%;width:116.6667%;height:100%;pointer-events:none;will-change:transform}#st img.off{visibility:hidden}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}button{font:inherit;font-size:16px;min-height:44px;padding:6px 16px;border-radius:6px;border:1px solid #5d544a;background:none;color:#efe8dc;cursor:pointer}button[aria-pressed=true]{background:#efb35f;border-color:#efb35f;color:#1b1713}:focus-visible{outline:3px solid #8fb4ff;outline-offset:2px}
+.full{display:block;width:100%;height:auto;border-radius:6px}#pal{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}#pal button{padding:0 0 10px;text-align:left;overflow:hidden}#pal i{display:block;height:120px;margin-bottom:8px}#pal span{display:block;padding:0 10px;line-height:1.45;font-variant-numeric:tabular-nums}#pal span+span{color:#bfb5a6;font-size:15px}
+ul{margin:0;padding-left:1.2em}@media(max-width:700px){main{padding:20px 14px 56px}h1{font-size:24px}#pal{grid-template-columns:repeat(3,1fr)}#pal i{height:84px}}
+</style></head><body><main>
+<h1>房間美術底稿</h1><p>同一次手機 3D 掃描做出的三種底稿，給美術討論用。<a href="../room/">看可以轉動的 3D 版</a></p>
+<h2>三層視差</h2><p>左右拖曳畫面，近的動得多、遠的動得少。按鈕可以單獨開關每一層。</p>
+<div id="st" role="img" aria-label="前景、中景、遠景疊成的房間畫面，可左右拖曳"><img src="far.webp" alt=""><img src="mid.webp" alt=""><img src="near.webp" alt=""></div>
+<div class="bar"><button id="auto" aria-pressed="true">自動移動</button><button class="l" data-i="2" aria-pressed="true">前景</button><button class="l" data-i="1" aria-pressed="true">中景</button><button class="l" data-i="0" aria-pressed="true">遠景</button></div>
+<h2>墨點風格</h2><p>程式依光線方向和輪廓畫的筆觸，是討論畫風的起點，不是成品。</p><img class="full" src="ink.webp" width="1920" height="1080" loading="lazy" alt="厚塗筆觸加墨線與噴點的房間畫面">
+<h2>六色色票</h2><p>點一下就複製色碼，百分比是佔畫面的比例。</p><div id="pal"></div>
+<h2>下載底稿</h2><p>三層是 2240×1080，左右各多留 160 像素供移動；前景和中景是透明底。</p>
+<ul><li><a href="near.png" download="視差_前景.png">前景 PNG</a></li><li><a href="mid.png" download="視差_中景.png">中景 PNG</a></li><li><a href="far.png" download="視差_遠景.png">遠景 PNG</a></li><li><a href="ink.png" download="墨點風格.png">墨點風格 PNG</a></li></ul>
+</main><script>
+const P=[["#261E1E", 16], ["#5E4838", 14], ["#554F66", 10], ["#746B60", 19], ["#938064", 35], ["#B67F40", 7]],S=document.getElementById('st'),I=[...S.children],A=[14,55,150],au=document.getElementById('auto');let x=0,t=0,last=0,auto=!matchMedia('(prefers-reduced-motion: reduce)').matches,drag=null;
+const draw=()=>I.forEach((e,i)=>e.style.transform=`translateX(${x*A[i]/22.4}%)`),setAuto=v=>{auto=v;au.setAttribute('aria-pressed',v);if(v)t=Math.asin(x)};setAuto(auto);
+(function loop(n){const d=Math.min((n-last)/1000,.1)||0;last=n;if(auto&&!drag){t+=d*1.05;x=Math.sin(t);draw()}requestAnimationFrame(loop)})(0);
+S.onpointerdown=e=>{drag=[e.clientX,x];S.setPointerCapture(e.pointerId);setAuto(false)};S.onpointermove=e=>{if(drag){x=Math.max(-1,Math.min(1,drag[1]+(e.clientX-drag[0])/S.clientWidth*1920/150));draw()}};S.onpointerup=S.onpointercancel=()=>drag=null;
+au.onclick=()=>setAuto(!auto);document.querySelectorAll('.l').forEach(b=>b.onclick=()=>{const h=I[b.dataset.i].classList.toggle('off');b.setAttribute('aria-pressed',!h)});
+P.forEach(([c,p])=>{const b=document.createElement('button');b.innerHTML=`<i style="background:${c}"></i><span>${c}</span><span>約佔 ${p}%</span>`;b.setAttribute('aria-label','複製 '+c);b.onclick=async()=>{const s=b.children[1];try{await navigator.clipboard.writeText(c);s.textContent='已複製'}catch{s.textContent='複製失敗'}setTimeout(()=>s.textContent=c,1200)};document.getElementById('pal').append(b)});
+</script></body></html>
